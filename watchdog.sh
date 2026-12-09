@@ -141,8 +141,9 @@ while true; do
         fi
 
         # --- 階段 3: Gateway 運行狀態 ---
-        if ! systemctl --user is-active --quiet openclaw-gateway; then
-            log "❌ Gateway 離線，嘗試重啟..."
+        # 主動停止、升級維護及啟停過渡狀態由操作者／systemd 管理。
+        if systemctl --user is-failed --quiet openclaw-gateway; then
+            log "❌ Gateway 已失敗，嘗試重啟..."
             systemctl --user restart openclaw-gateway
             sleep 5
 
@@ -170,7 +171,7 @@ while true; do
                     send_discord "💀 嚴重異常" "Gateway 啟動失敗且無備份配置可回退！" 16711680
                 fi
             fi
-        else
+        elif systemctl --user is-active --quiet openclaw-gateway; then
             # Gateway 在線 → 備份健康配置
             if [[ -f "$OPENCLAW_CONFIG" ]]; then
                 if ! cmp -s "$OPENCLAW_CONFIG" "$BACKUP_PATH"; then

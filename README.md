@@ -45,6 +45,32 @@ bash install.sh
 | `WATCHDOG_GRACE_SEC` | ❌ No | `120` | Grace period for manual edits |
 | `WATCHDOG_EDIT_DEBOUNCE_SEC` | ❌ No | `5` | Debounce period after file stops changing |
 
+### Maintenance and updates
+
+Run maintenance as the account that owns the Gateway, without `sudo`:
+
+```bash
+openclaw update
+```
+
+To stop the Gateway deliberately and start it again later:
+
+```bash
+openclaw gateway stop --force
+openclaw gateway start
+```
+
+Gateway-state recovery follows the systemd service state:
+
+| State | Watchdog behavior |
+| :--- | :--- |
+| `active` | Back up valid configuration. |
+| `failed` | Attempt recovery, including the existing config rollback and alerts. |
+| `inactive` | Leave the service stopped for maintenance or operator action. |
+| `activating` / `deactivating` | Allow systemd to finish the transition. |
+
+After a deliberate stop, start the Gateway explicitly. The JSON configuration guard remains active.
+
 ---
 
 <a name="中文"></a>
@@ -87,6 +113,32 @@ bash install.sh
 | `WATCHDOG_CHECK_INTERVAL` | ❌ 否 | `15` | 輪詢檢查頻率（秒） |
 | `WATCHDOG_GRACE_SEC` | ❌ 否 | `120` | 人工修改寬限期（秒） |
 | `WATCHDOG_EDIT_DEBOUNCE_SEC` | ❌ 否 | `5` | 文件停止變動後的 debounce 等待期（秒） |
+
+### 維護與更新
+
+使用 Gateway 所屬帳號執行維護，不要加 `sudo`：
+
+```bash
+openclaw update
+```
+
+若要主動停止 Gateway，稍後再啟動：
+
+```bash
+openclaw gateway stop --force
+openclaw gateway start
+```
+
+Gateway 狀態恢復依照 systemd 服務狀態處理：
+
+| 狀態 | Watchdog 行為 |
+| :--- | :--- |
+| `active` | 備份有效配置。 |
+| `failed` | 嘗試恢復，保留既有的配置回退與告警。 |
+| `inactive` | 保持停止，等待維護流程或操作者啟動。 |
+| `activating` / `deactivating` | 等待 systemd 完成啟停流程。 |
+
+主動停止後，需明確執行啟動指令。JSON 配置檢查仍持續運作。
 
 ---
 
